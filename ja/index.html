@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studio Tape — Apple Music と Spotify の音に、ぬくもりと思い出を添えます</title>
-<meta name="description" content="カセットデッキの形をした Mac アプリ。Apple Music や Spotify で再生中の曲に、テープのような音の効果を加えます。App Store で近日公開。">
+<meta name="description" content="カセットデッキ、オープンリールデッキ、LPターンテーブルの形をした Mac アプリ。Apple Music や Spotify で再生中の曲を選んだ機器で鳴らし、テープのような音の効果を加えます。App Store で近日公開。">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://suhyeonii.github.io/studio-tape-site/ja/">
 <link rel="alternate" hreflang="ko" href="https://suhyeonii.github.io/studio-tape-site/ko/">
@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://suhyeonii.github.io/studio-tape-site/en/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Studio Tape — Apple Music と Spotify の音に、ぬくもりと思い出を添えます">
-<meta property="og:description" content="カセットデッキの形をした Mac アプリ。Apple Music や Spotify で再生中の曲に、テープのような音の効果を加えます。App Store で近日公開。">
+<meta property="og:description" content="カセットデッキ、オープンリールデッキ、LPターンテーブルの形をした Mac アプリ。Apple Music や Spotify で再生中の曲を選んだ機器で鳴らし、テープのような音の効果を加えます。App Store で近日公開。">
 <meta property="og:image" content="https://suhyeonii.github.io/studio-tape-site/assets/og.png">
 <meta property="og:url" content="https://suhyeonii.github.io/studio-tape-site/ja/">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,9 +36,8 @@
     <div class="deckwrap">
       <div class="frame" id="frame">
         <canvas id="deck" width="780" height="825" aria-hidden="true"></canvas>
-        <img class="panel peq" src="../assets/panels/eq.webp" alt="" aria-hidden="true" width="686" height="670">
-        <img class="panel pfield" src="../assets/panels/field.webp" alt="" aria-hidden="true" width="686" height="708">
-        <div class="albums" id="albums" aria-hidden="true"><img class="back" src="../assets/row/deck.webp" alt="" width="780" height="825"><div class="row"><img src="../assets/row/1.webp" alt="" width="344" height="526"><img src="../assets/row/2.webp" alt="" width="344" height="526"><img src="../assets/row/3.webp" alt="" width="344" height="526"><img src="../assets/row/4.webp" alt="" width="344" height="526"></div></div>
+        <img class="panel peq" src="../assets/panels/geq.webp" alt="" aria-hidden="true" width="1206" height="431">
+        <div class="albums" id="albums" aria-hidden="true"><div class="row"><img src="../assets/row/1.webp?v=2" alt="" width="486" height="316"><img src="../assets/row/2.webp?v=2" alt="" width="486" height="316"><img src="../assets/row/3.webp?v=2" alt="" width="486" height="316"><img src="../assets/row/4.webp?v=2" alt="" width="486" height="316"></div></div>
         <div class="hl" id="hl" aria-hidden="true"><span></span></div>
         <button class="playhit" id="playhit" type="button" aria-label="PLAY"><span>PLAY を押してみてください</span></button>
       </div>
@@ -46,8 +45,8 @@
 
     <div class="intro">
       <div class="b two">
-        <div><h1>今日の曲に、<br><em>あの頃のぬくもりを。</em></h1><p class="sub">Apple Music と Spotify の音に、アナログテープのぬくもりと思い出を添えます。</p></div>
-        <div><p class="explain"><b>Studio Tape はカセットデッキの形をしたアプリです。</b>音楽を配信・再生せず、Apple Music または Spotify で再生中の曲に、テープのような音の効果を加えます。どちらかのアプリが必要です。Apple、Spotify とは提携していません。</p><p class="note">Apple シリコン Mac · macOS 14.2 以降 · Apple Music または Spotify が必要</p></div>
+        <div><h1>ノイズさえ<br><em>音楽になる瞬間。</em></h1><p class="sub">Apple Music と Spotify の音に、アナログテープのぬくもりと思い出を添えます。</p></div>
+        <div><p class="explain"><b>Studio Tape はカセットデッキ、オープンリールデッキ、LPターンテーブルの形をしたアプリです。</b>音楽を配信・再生せず、Apple Music または Spotify で再生中の曲をその機器の上で回し、テープのような音の効果を加えます。どちらかのアプリが必要です。Apple、Spotify とは提携していません。</p><p class="note">Apple シリコン Mac · macOS 14.2 以降 · Apple Music または Spotify が必要</p></div>
       </div>
       <div class="b two">
         <div><span class="tag">01 · MEMORY</span><h2>あの頃のカセットテープを、<br><em>もう一度、手の中に。</em></h2><p class="lead">放課後、イヤホンを片方ずつ分けて聴いた曲。巻き戻しボタンの音。カウンターが一つずつ進んでいく感じ。Studio Tapeは、その記憶の見た目と押し心地を画面に映します。</p><p class="fine">線の一本、ねじの一本まで、設計図を描くように作り込みました。</p></div>
@@ -55,39 +54,43 @@
           <div><dt>DECK</dt><dd><b>本物のように作ったデッキ</b>カセットデッキを3Dで一から作り、レンダリングしています。厚みのある透明ケースの向こうで、リールとテープが光を受け、ヘッドボックスもネジ一本まで実物のカセットのように刻みました。</dd></div>
           <div><dt>REEL</dt><dd><b>動く思い出</b>再生中の曲のジャケットがリールに印刷され、一緒に回ります。巻かれたテープは曲の長さの分だけ厚く、手で回すとその時間へ飛びます。</dd></div>
           <div><dt>KEYS</dt><dd><b>押せるキー</b>再生・巻き戻し・早送り・停止が、カチッという音とともに押し込まれます。</dd></div>
-          <div><dt>TAPE</dt><dd><b>テープの入れ替え</b>アルバムが変わると、リールが止まり、テープが出てきて、新しいテープが入ります。停止キーをもう一度押せば、自分で取り出すこともできます。</dd></div>
+          <div><dt>TAPE</dt><dd><b>テープの入れ替え</b>アルバムが変わると、テープは自分のケースに戻り、次のケースが開いて新しいテープがデッキに入ります。停止キーをもう一度押せば、自分で取り出すこともできます。</dd></div>
           <div><dt>LOOK</dt><dd><b>音楽アプリの画面ではなく</b>机の上に置かれた、小さなカセットデッキです。</dd></div>
         </dl>
       </div>
-      <div class="b two demo" data-demo="tape">
-        <div><span class="tag">02 · TAPE</span><h2>ケースをめくって、<br><em>次の1本を探します。</em></h2><p class="lead">アルバム探しは、カセットケースをめくる感覚です。テープを抜くとアルバムの列が上がってきて、滑らせて選ぶと、そのテープがデッキに入ります。</p><p class="fine">FF・REWを短く押して1曲ずつ送ることもできます。アルバムの列はApple Musicで使えます。</p></div>
-        <ol class="steps"><li data-x="63.2" data-y="81.5" data-w="15" data-h="20" data-act="out"><b>取り出す</b>STOPで停止し、もう一度押すとテープが出てきます。</li><li data-x="63.2" data-y="81.5" data-w="15" data-h="20" data-act="up"><b>開く</b>テープがないとき、STOPは一覧キーになります。押すとアルバムの列が上がってきます。</li><li data-x="50" data-y="39" data-w="38" data-h="52" data-act="slide"><b>めくる</b>2本指でなぞるかホイールを回すと、列が滑ります。真ん中にあるのが選んでいるテープです。</li><li data-x="17.7" data-y="81.5" data-w="15" data-h="20" data-act="pick"><b>選ぶ</b>テープをクリックするかPLAYを押すと、デッキに入ってすぐ再生されます。</li></ol>
+      <div class="b two" data-demo="decks">
+        <div><span class="tag">02 · DECKS</span><h2>カセットからLPまで、<br><em>四つの機器。</em></h2><p class="lead">基本はカセットデッキです。オープンリールデッキとLPターンテーブルは、気に入ったものだけを一つずつ購入できます。一度買えばずっと使え、サブスクリプションはありません。購入前にそれぞれ30分お試しできます。曲を頭から再生すると、約5秒間その機器の音が先に流れます。カセットはリーダーテープが通り、リールはテープを巻き、LPは針がリードイン溝をなぞります。</p><p class="fine">購入は App Store 公開と同時に始まります。</p></div>
+        <div class="decks"><figure data-deck="cassette"><img src="../assets/decks/cassette.webp" alt="" loading="lazy"><figcaption><b>カセットプレーヤー</b><span class="free">無料</span><small>1960年代に生まれた手のひらサイズのテープ。80〜90年代には、好きな曲を自分で録音して贈り合う、いちばん身近な音楽メディアでした。A面とB面に曲を収め、やわらかなヒスがあります。テープをデッキに押し込んでPLAYを押せば、ガラス越しにリールが巻かれて曲が流れ、次の曲はケースからテープを選んで入れ替えます。</small></figcaption></figure><figure data-deck="lp"><img src="../assets/decks/lp.webp" alt="" loading="lazy"><figcaption><b>LPターンテーブル<svg class="ptag" role="img" aria-label="有料" viewBox="0 0 16 16"><path d="M2 8.6V3a1 1 0 0 1 1-1h5.6a1 1 0 0 1 .7.3l5 5a1 1 0 0 1 0 1.4l-5.6 5.6a1 1 0 0 1-1.4 0l-5-5A1 1 0 0 1 2 8.6z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5.3" cy="5.3" r="1.2" fill="currentColor"/></svg></b><span class="paid">US$4.99<br>30分お試し</span><small>1948年に生まれたLPは、片面に20分あまりを収める大きなレコード。大きなジャケットとともに、長く音楽鑑賞の中心でした。針が溝をたどって音を読むので、回るレコードの姿や静かなパチパチ音まで音楽の一部になります。ジャケットからレコードを出してプラッターに載せ、トーンアームを手で下ろせば再生。次のアルバムは並んだジャケットの列から選びます。</small></figcaption></figure><figure data-deck="reel"><img src="../assets/decks/reel.webp" alt="" loading="lazy"><figcaption><b>オープンリールデッキ (アイボリー)<svg class="ptag" role="img" aria-label="有料" viewBox="0 0 16 16"><path d="M2 8.6V3a1 1 0 0 1 1-1h5.6a1 1 0 0 1 .7.3l5 5a1 1 0 0 1 0 1.4l-5.6 5.6a1 1 0 0 1-1.4 0l-5-5A1 1 0 0 1 2 8.6z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5.3" cy="5.3" r="1.2" fill="currentColor"/></svg></b><span class="paid">US$4.99<br>30分お試し</span><small>1950〜70年代の録音スタジオや放送局で使われた機器です。幅広いテープが速く走るため、カセットよりはるかに豊かな音を収め、レコードの原盤もこのテープで作られました。リールを掛けるとテープがヘッドを通って片方のリールからもう片方へ巻かれ、曲が変わるたびに新しいリールに掛け替えます。</small></figcaption></figure><figure data-deck="reelblack"><img src="../assets/decks/reelblack.webp" alt="" loading="lazy"><figcaption><b>オープンリールデッキ (オニキス)<svg class="ptag" role="img" aria-label="有料" viewBox="0 0 16 16"><path d="M2 8.6V3a1 1 0 0 1 1-1h5.6a1 1 0 0 1 .7.3l5 5a1 1 0 0 1 0 1.4l-5.6 5.6a1 1 0 0 1-1.4 0l-5-5A1 1 0 0 1 2 8.6z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5.3" cy="5.3" r="1.2" fill="currentColor"/></svg></b><span class="paid">US$4.99<br>30分お試し</span><small>70年代のオーディオ愛好家のリビングにあった黒いオープンリールデッキ。大きなリールが二つゆっくり回り、テープが目の前を流れていくので、聴くのと同じくらい見る楽しみがありました。リールを掛けてPLAYを押せばテープが流れ始め、曲が変わるたびに新しいリールに掛け替えます。</small></figcaption></figure></div>
       </div>
-      <div class="b two">
-        <div><span class="tag">03 · SOUND</span><h2>指先で、 <em>あたたかい音をつくる。</em></h2><p class="lead">カセットテープの質感を模したエフェクトに、ノイズリダクション、10バンドのイコライザー、音場エフェクトを重ねて、好みに仕上げます。すべてオフにすれば、原音のまま流れます。</p></div>
+      <div class="b two demo" data-demo="tape">
+        <div><span class="tag">03 · TAPE</span><h2>ケースをめくって、<br><em>次の1本を探します。</em></h2><p class="lead">アルバム探しは、カセットケースをめくる感覚です。テープを抜くとアルバムの列が上がってきて、滑らせて選ぶと、そのテープがデッキに入ります。</p><p class="fine">FF・REWを短く押して1曲ずつ送ることもできます。アルバムの列はApple Musicで使えます。</p></div>
+        <ol class="steps"><li data-x="63.2" data-y="81.5" data-w="15" data-h="20" data-act="out"><b>取り出す</b>STOPで停止し、もう一度押すとテープが出てきます。</li><li data-x="63.2" data-y="81.5" data-w="15" data-h="20" data-act="up"><b>プレイリスト</b>テープがないとき、STOPは一覧キーになります。押すとアルバムの列が上がってきます。</li><li data-x="50" data-y="39" data-w="38" data-h="52" data-act="slide"><b>めくる</b>2本指でなぞるかホイールを回すと、列が滑ります。真ん中にあるのが選んでいるテープです。</li><li data-x="17.7" data-y="81.5" data-w="15" data-h="20" data-act="pick"><b>選ぶ</b>テープをクリックするかPLAYを押すと、デッキに入ってすぐ再生されます。</li></ol>
+      </div>
+      <div class="b two" data-fx>
+        <div><span class="tag">04 · SOUND</span><h2>指先で、 <em>あたたかい音をつくる。</em></h2><p class="lead">プレーヤーの横に、グラフィックイコライザーが一台置かれます。10本のスライダーを上げ下げし、音場キーやノイズリダクション、BOOSTを押して、好みに仕上げます。気に入った設定は1〜6番のキーに保存して、ワンタッチで呼び出せます。すべてオフにすれば、原音のまま流れます。</p></div>
         <dl class="chips">
           <div><dt>NR</dt><dd><b>ノイズリダクション</b>NR Low · NR High</dd></div>
-          <div><dt>EQ</dt><dd><b>イコライザー</b>10バンド · 31 Hz – 16 kHz · AUTO: iPhone のマイクで部屋に合わせる</dd></div>
-          <div><dt>FIELD</dt><dd><b>音場</b>Bass · Wide · Hall · Hi-Fi</dd></div>
-          <div><dt>LAB</dt><dd><b>ラボ</b>Sub Boost · Headphone Crossfeed · Ambience Upmix · Tape Model+</dd></div>
-          <div><dt>BOOST</dt><dd><b>ボリュームブースト</b>0 ~ +12 dB · 側面のノブまたは設定</dd></div>
+          <div><dt>EQ</dt><dd><b>イコライザー</b>10バンドのスライダー · 31 Hz – 16 kHz · 1〜6番に保存 · ブラック · シャンパン · ルーム補正: iPhone のマイクでスピーカーと部屋に合わせる</dd></div>
+          <div><dt>FIELD</dt><dd><b>音場</b>Bass · Wide · Hall</dd></div>
+          <div><dt>LAB</dt><dd><b>ラボ</b>Headphone Crossfeed · Tape Model+</dd></div>
+          <div><dt>BOOST</dt><dd><b>ボリュームブースト · ラウドネス</b>0〜+12 dB · 小音量で低音と高音を補強</dd></div>
           <div><dt>HOTKEY</dt><dd><b>ショートカット</b>⌥⌘↑ ↓ 音量 · ⌥⌘M ミュート · ⌥⌘← → 前/次の曲 · ⌥⌘P 再生/停止(ほかのアプリを使用中でも。設定でオフにできます)</dd></div>
         </dl>
       </div>
       <div class="b two">
-        <div><span class="tag">04 · OUTPUT</span><h2>2つの出力、 <em>1台のデッキ。</em></h2><p class="lead">よく使う機器に順位をつけておくと、接続中でいちばん上の機器に自動で切り替えます。2台に同時に出力し、機器ごとの音量と遅延を合わせることもできます。</p><p class="fine">順位による自動切り替えは、Mac の既定の出力先を変更します。ほかのアプリの音も一緒に切り替わります。</p></div>
-        <div class="two2 col1"><span class="tag">05 · NOTES · 誤解のないように、 <em>先に書いておきます。</em></span><div><h3>こんなアプリです</h3><ul><li>カセットデッキの形をした Mac アプリ</li><li>Apple Music、Spotify で再生中の曲にエフェクトを加えます</li><li>選んだ音楽アプリの音にだけ働きます</li><li>個人情報を収集しません</li></ul></div><div><h3>こんなアプリではありません</h3><ul><li>音楽を提供したり、購読を販売したりするサービスではありません</li><li>Apple Music や Spotify なしでは、単独で再生できません</li><li>YouTube など、ほかのアプリの音には働きません</li><li>本物のテープの音をそのまま再現するとは保証しません</li><li>Apple、Spotify と提携・承認された製品ではありません</li></ul></div></div>
+        <div><span class="tag">05 · OUTPUT</span><h2>出力先は、 <em>おまかせ。</em></h2><p class="lead">よく使う機器に順位をつけておくと、接続中でいちばん上の機器に自動で切り替えます。</p><p class="fine">順位による自動切り替えは、Mac の既定の出力先を変更します。ほかのアプリの音も一緒に切り替わります。</p></div>
+        <div class="two2 col1"><span class="tag">06 · NOTES · 誤解のないように、 <em>先に書いておきます。</em></span><div><h3>こんなアプリです</h3><ul><li>カセットデッキ、オープンリールデッキ、LPターンテーブルの形をした Mac アプリ</li><li>カセットデッキは無料、ほかの機器は一つずつ個別購入（サブスクリプションなし）</li><li>Apple Music、Spotify で再生中の曲にエフェクトを加えます</li><li>選んだ音楽アプリの音にだけ働きます</li><li>個人情報を収集しません</li></ul></div><div><h3>こんなアプリではありません</h3><ul><li>音楽を提供したり、購読を販売したりするサービスではありません</li><li>Apple Music や Spotify なしでは、単独で再生できません</li><li>YouTube など、ほかのアプリの音には働きません</li><li>本物のテープの音をそのまま再現するとは保証しません</li><li>Apple、Spotify と提携・承認された製品ではありません</li></ul></div></div>
       </div>
-      <div class="b"><h3 class="nh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>必要なもの</h3><div class="cards"><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><h4>Apple シリコンの Mac</h4><p>M1 以降の Mac で動作します。</p></div><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg><h4>macOS 14.2 以降</h4><p>音のエフェクトは macOS 14.2 以降でのみ動作します。それより前のバージョンでは、デッキの表示と再生操作だけ使えます。</p></div><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/></svg><h4>Apple Music または Spotify</h4><p>アプリのインストールが必要です。TIDAL などの音楽アプリには対応していません。</p></div><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h4>3つの権限</h4><p>システムオーディオの録音(エフェクトを加えるため)、オートメーション(再生の操作と曲情報のため)、マイク(イコライザーの AUTO を使うときだけ)。</p></div></div><p class="fine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>同時出力では、Bluetooth 機器は有線より音が遅れるため、遅延を自分で合わせる必要があります。音を聞きながらの早送りは Apple Music のみ対応です。イコライザーの AUTO には iPhone(macOS 13 以降)が必要で、スピーカーでのみ使え、結果は部屋によって異なります。</p><p class="fine">初めて使うときに、macOS がこれらの権限を確認します。許可しないと、再生の操作とエフェクトは働かず、アプリが不足している権限をお知らせします。あとから システム設定 → プライバシーとセキュリティ で許可できます。</p></div>
+      <div class="b"><h3 class="nh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>必要なもの</h3><div class="cards"><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><h4>Apple シリコンの Mac</h4><p>M1 以降の Mac で動作します。</p></div><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg><h4>macOS 14.2 以降</h4><p>音のエフェクトは macOS 14.2 以降でのみ動作します。それより前のバージョンでは、デッキの表示と再生操作だけ使えます。</p></div><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/></svg><h4>Apple Music または Spotify</h4><p>アプリのインストールが必要です。TIDAL などの音楽アプリには対応していません。</p></div><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h4>3つの権限</h4><p>システムオーディオの録音(エフェクトを加えるため)、オートメーション(再生の操作と曲情報のため)、マイク(ルーム補正を使うときだけ)。</p></div></div><p class="fine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>音を聞きながらの早送りは Apple Music のみ対応です。ルーム補正には iPhone が必要で、スピーカーでのみ使え、結果は部屋によって異なります。</p><p class="fine">初めて使うときに、macOS がこれらの権限を確認します。許可しないと、再生の操作とエフェクトは働かず、アプリが不足している権限をお知らせします。あとから システム設定 → プライバシーとセキュリティ で許可できます。</p></div>
       <div class="b"><h2>今日は、どんな <em>思い出を再生しよう。</em></h2><div class="ctarow"><span class="cta" role="note"><i class="led"></i>App Store で近日公開</span></div><p class="label">SIDE A · TAPE-01</p></div>
       <div class="b faq" id="faq"><h2>よくある質問</h2><div class="faqbox" tabindex="0">
   <details><summary>Apple Musicをロスレスで聴くには？</summary><div><ol><li>ミュージックアプリで<b>「ミュージック」メニュー →「設定」→「再生」</b>を開きます。</li><li><b>「ロスレスオーディオを有効にする」</b>をオンにします。</li><li><b>「ストリーミング」</b>と<b>「ダウンロード」</b>で、ロスレス（最大24ビット/48 kHz）またはハイレゾロスレス（最大24ビット/192 kHz）を選びます。</li></ol><p>Apple Musicの登録が必要で、一部の国や地域では利用できません。ダウンロード済みの曲は削除して再ダウンロードしてください。メニュー名はmacOSのバージョンで異なる場合があります。<a href="https://support.apple.com/ja-jp/guide/music/mus90b573cbb/mac" target="_blank" rel="noopener">Apple公式ガイド</a></p></div></details>
   <details><summary>Spotifyを高音質で聴くには？</summary><div><ol><li>MacのSpotifyアプリで<b>プロフィール画像 →「設定」</b>を開きます。</li><li><b>「音質」</b>でストリーミングの音質を<b>「ロスレス」</b>にします。表示されない場合は<b>「最高音質」</b>を選びます。</li><li><b>「音質の自動調節機能」</b>をオフにすると、通信状況で音質が下がりません。</li></ol><p>ロスレス（最大24ビット/44.1kHz FLAC相当）はPremium会員に順次提供されるため、地域やアカウントによってはまだ表示されないことがあります。デバイスごとに設定してください。<a href="https://support.spotify.com/jp/article/audio-quality/" target="_blank" rel="noopener">Spotify公式ヘルプ</a></p></div></details>
-  <details><summary>ハイレゾ再生のためにMacで設定することはありますか？</summary><div><p>ほとんどのMacでは、48 kHzを超える音源に外付けDACが必要です（14・16インチMacBook Proは96 kHzまで本体で再生できます）。出力フォーマットは<b>「アプリケーション」→「ユーティリティ」→「Audio MIDI設定」</b>で変更します。Studio Tapeは出力機器に設定されたサンプルレートで処理し、その値をデッキの表示窓の右下に表示します（48K、96Kなど）。</p></div></details>
+  <details><summary>ハイレゾ再生のためにMacで設定することはありますか？</summary><div><p>ほとんどのMacでは、48 kHzを超える音源に外付けDACが必要です（14・16インチMacBook Proは96 kHzまで本体で再生できます）。Studio Tapeは各スピーカーを自動で最も高いサンプルレートにします（マルチ出力は最も低いスピーカーに合わせます）。<b>「設定」→「出力」</b>でスピーカーごとに固定することもできます。Studio Tapeは出力機器に設定されたサンプルレートで処理し、その値をデッキの表示窓の右下に表示します（48K、96Kなど）。</p></div></details>
   <details><summary>Bluetoothイヤホンでもロスレスになりますか？</summary><div><p>いいえ。Bluetoothではロスレス音声は伝送できません。有線のヘッドホンやスピーカー、またはDACをお使いください。</p></div></details>
   <details><summary>Studio Tapeは音楽を配信しますか？</summary><div><p>いいえ。Apple MusicまたはSpotifyアプリで再生中の曲にエフェクトを加えるMacアプリです。どちらかのアプリが必要で、TIDALなど他のプレーヤーには対応していません。</p></div></details>
   <details><summary>どのMacで使えますか？</summary><div><p>Appleシリコン（M1以降）のMacが必要です。サウンドエフェクトはmacOS 14.2以降でのみ動作します。</p></div></details>
-  <details><summary>どんな権限が必要ですか？</summary><div><p><b>システムオーディオ録音</b>（音楽アプリの音にエフェクトをかけるため）と<b>オートメーション</b>（再生操作と曲情報）が必要です。<b>マイク</b>はイコライザーのAUTOで測定する間だけ使います。音声はMac内でのみ処理し、保存や送信はしません。</p></div></details>
+  <details><summary>どんな権限が必要ですか？</summary><div><p><b>システムオーディオ録音</b>（音楽アプリの音にエフェクトをかけるため）と<b>オートメーション</b>（再生操作と曲情報）が必要です。<b>マイク</b>はルーム補正で測定する間だけ使います。音声はMac内でのみ処理し、送信はしません。</p></div></details>
   <details><summary>エフェクトがかかりません。</summary><div><ol><li>macOSが14.2以降か確認します。</li><li>アプリで選んだ音楽アプリ（Apple MusicまたはSpotify）で再生しているか確認します。</li><li><b>「システム設定」→「プライバシーとセキュリティ」</b>で、システムオーディオ録音とオートメーションがオンか確認します。</li><li>オンでも動かない場合は、権限を一度オフにしてオンに戻し、Studio Tapeを再起動します。</li></ol></div></details>
   <details><summary>テープ（アルバム）の一覧はSpotifyでも使えますか？</summary><div><p>アルバムの列はApple Musicで使えます。SpotifyでもREW・FFを短く押せば前の曲・次の曲に移れます。</p></div></details>
       </div></div>
@@ -101,13 +104,13 @@
 
     <footer class="fineprint foot">
   <div class="wrap">
-    <div class="bar"><span>© 2026 Snowly. All rights reserved.</span><span><a href="privacy/">プライバシー</a> · <a href="licenses/">著作権表示</a> · <a href="mailto:snowly.cho@gmail.com">snowly.cho@gmail.com</a></span></div>
+    <div class="bar"><span>© 2026 Snowly. All rights reserved.</span><span><a href="mailto:snowly.cho@gmail.com?subject=%5BStudio%20Tape%5D%20%E3%81%94%E6%84%8F%E8%A6%8B&amp;body=%E2%96%A0%20%E7%A8%AE%E9%A1%9E%28%E4%B8%8D%E5%85%B7%E5%90%88%20/%20%E6%8F%90%E6%A1%88%20/%20%E3%81%9D%E3%81%AE%E4%BB%96%29%3A%0D%0A%0D%0A%E2%96%A0%20%E5%86%85%E5%AE%B9%3A%0D%0A%0D%0A%E2%96%A0%20%E4%B8%8D%E5%85%B7%E5%90%88%E3%81%AE%E5%A0%B4%E5%90%88%E3%80%81%E4%BD%95%E3%82%92%E3%81%97%E3%81%9F%E3%81%A8%E3%81%8D%E3%81%AB%E8%B5%B7%E3%81%8D%E3%81%BE%E3%81%97%E3%81%9F%E3%81%8B%3A%0D%0A%0D%0A%E2%96%A0%20%E4%BD%BF%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B%E9%9F%B3%E6%A5%BD%E3%82%A2%E3%83%97%E3%83%AA%28Apple%20Music%20/%20Spotify%29%3A%0D%0A%0D%0A------------------------------%0D%0A%E4%BB%A5%E4%B8%8B%E3%81%AF%E4%B8%8D%E5%85%B7%E5%90%88%E3%81%AE%E7%A2%BA%E8%AA%8D%E3%81%AB%E4%BD%BF%E3%81%84%E3%81%BE%E3%81%99%E3%80%82%E7%A9%BA%E6%AC%84%E3%81%AE%E3%81%BE%E3%81%BE%E3%81%A7%E3%82%82%E3%81%8B%E3%81%BE%E3%81%84%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%0D%0AStudio%20Tape%20%E3%81%AE%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%3A%0D%0AmacOS%20%E3%81%AE%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%3A%0D%0A">ご意見を送る</a> · <a href="privacy/">プライバシー</a> · <a href="licenses/">著作権表示</a> · <a href="releases/">アップデート履歴</a> · <a href="mailto:snowly.cho@gmail.com">snowly.cho@gmail.com</a> <button class="copymail" type="button" data-mail="snowly.cho@gmail.com" data-done="コピーしました">アドレスをコピー</button></span></div>
   </div>
 </footer>
 </main>
 
 
-<script>window.FRAMES={"0-empty": 1, "1-insert": 30, "2-loop": 45, "2-play": 45, "3-fx": 30, "3-loop": 45, "3-turn": 20, "4-back": 20, "4-field": 40, "w": 780, "h": 825, "v": "0c9812db"};</script>
+<script>window.FRAMES={"0-empty": 1, "0-face": 24, "1-insert": 36, "1-list": 174, "2-loop": 45, "2-play": 45, "3-fx": 30, "3-loop": 45, "3-turn": 20, "4-back": 20, "4-field": 40, "5-lp": 60, "5-lp-loop": 90, "5-reel": 60, "5-reel-loop": 54, "5-reelblack": 60, "5-reelblack-loop": 90, "7-peek": 24, "7-peekloop": 45, "7-unpeek": 24, "8-loop": 45, "8-rest": 24, "w": 780, "h": 825, "v": "9c5e2e60"};</script>
 <script src="../assets/app.js" defer></script>
 </body>
 </html>

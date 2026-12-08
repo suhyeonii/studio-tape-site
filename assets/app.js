@@ -7,15 +7,18 @@
   var ease = function (t) { return t * t * (3 - 2 * t); };
 
   var stage = $('.stage'), pin = $('#pin'), fr = $('#frame'), deck = $('#deck'), cv = $('#ripple'), snd = $('#snd'), bgm = $('#bgm');
+  // phones (narrow, or a short touch screen): a plain scrolling page with the deck stuck at the top; no paging, no monitor. The CSS follows the .flow class set here
+  var flowQ = matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)'), flow = flowQ.matches;
+  document.documentElement.classList.toggle('flow', flow);
   var phase = 0, ready = false;   // 0 empty deck · 1 tape in · 2 playing
 
   // ---- the deck: pictures of the real deck (made by site-capture/), played one after another on one canvas:
   //      empty → tape goes in → PLAY goes down and the reels spin up → reels turn (loop) → deck turns to its side → two switches go up → reels turn (loop)
-  var FPS = 30, F = {}, loaded = {}, order = ['0-empty', '1-insert', '2-play', '2-loop', '3-turn', '3-fx', '3-loop', '4-field', '4-back'], g2 = deck.getContext('2d');
+  var FPS = 30, F = {}, loaded = {}, lastImg = null, DORDER = ['5-lp', '5-reel', '5-reelblack', '5-lp-loop', '5-reel-loop', '5-reelblack-loop'], order = ['0-empty', '0-face', '1-list', '1-insert', '2-play', '2-loop', '3-turn', '3-fx', '3-loop', '4-field', '4-back', '7-peek', '7-peekloop', '7-unpeek', '8-rest', '8-loop'], g2 = deck.getContext('2d');
   var mode = 'empty', modeT = 0, tp = 0, shown = false, lastKey = '', lastTs = 0;
   function loadStages(m) {
     var chain = Promise.resolve();
-    order.forEach(function (name) {
+    order.concat(DORDER).forEach(function (name) {   // (the other decks' pictures last: the cassette's show never waits for them)
       chain = chain.then(function () {
         return Promise.all(Array.apply(null, Array(m[name])).map(function (_, i) {
           return new Promise(function (ok) {
@@ -30,7 +33,7 @@
   }
   loadStages(window.FRAMES);   // the frame counts are written into the page by build.py (a fetch of a json file does not work when the page is opened from disk)
   function show(name, i) {   // draws a frame; frames ahead are decoded early so the draw never waits
-    var a = F[name]; if (!a) return; i = clamp(i, 0, a.length - 1);
+    var a = F[name]; if (!a) return; i = clamp(i, 0, a.length - 1); lastImg = a[i];
     var key = name + i; if (key === lastKey) return; lastKey = key;
     if (!a[i].naturalWidth) return;
     // the canvas is made as large as it is shown (not left at the picture's size for the browser to shrink by CSS: that gave stair-stepped edges once the deck got smaller)
@@ -50,11 +53,17 @@
     var all = order.every(function (k) { return loaded[k]; });
     if (mode === 'empty') {
       show('0-empty', 0); if (!loaded['0-empty']) modeT = ts;
-      if (loaded['1-insert'] && ts - modeT > T_INSERT) { if (reduce) enter('hold', ts); else { enter('insert', ts); phase = 1; pin.classList.add('p1'); clack('insert'); } }
+      if (loaded['0-face'] && loaded['1-list'] && loaded['1-insert'] && ts - modeT > T_INSERT) enter(reduce ? 'hold' : 'face', ts);   // the empty deck rests turned, as in the app; it comes round to the front to take the tape
+    }
+    else if (mode === 'face') { show('0-face', f); if (f >= F['0-face'].length - 1) { enter('list', ts); clack('key', 0.5); } }
+    else if (mode === 'list') {   // the list key: the deck steps back and the row of cases comes up over it; through the tapes and back, the one in the middle picked: into the deck
+      f = Math.floor((ts - modeT) * 15 / 1000); show('1-list', f);   // (15 pictures a second)
+      if (f >= 150 && phase < 1) { phase = 1; pin.classList.add('p1'); clack('insert'); }
+      if (f >= F['1-list'].length - 1) { phase = 1; pin.classList.add('p1'); enter('seated', ts); }
     }
     else if (mode === 'hold') show('1-insert', 1e9);   // reduced motion: the tape is in, nothing moves
     else if (mode === 'insert') { show('1-insert', f); if (f >= F['1-insert'].length - 1) enter('seated', ts); }
-    else if (mode === 'seated') { show('1-insert', 1e9); pin.classList.add('ask'); if (!seatAt) seatAt = ts; if (!playReq && ts - seatAt > 10000) { playReq = true; music(); }   /* nobody pressed PLAY for 10 s: it starts by itself (the browser may keep the music back until a click: the sound key then asks) */ if (playReq && loaded['2-play'] && loaded['2-loop']) { pin.classList.remove('ask'); enter('play', ts); phase = 2; pin.classList.add('p2'); clack('play'); mech(true); } }   // the show waits here until the visitor presses PLAY
+    else if (mode === 'seated') { show('1-list', 1e9); pin.classList.add('ask'); if (!seatAt) seatAt = ts; if (!playReq && ts - seatAt > 10000) { playReq = true; music(); }   /* nobody pressed PLAY for 10 s: it starts by itself (the browser may keep the music back until a click: the sound key then asks) */ if (playReq && loaded['2-play'] && loaded['2-loop']) { pin.classList.remove('ask'); enter('play', ts); phase = 2; pin.classList.add('p2'); clack('play'); mech(true); } }   // the show waits here until the visitor presses PLAY
     else if (mode === 'tape') {   // the tape beat: the insert pictures run backwards (eject) and forwards again (the pick, or leaving the page)
       var last = F['1-insert'].length - 1, out = tapeOut();
       if (out !== tapeDir) { tapeDir = out; clack(out ? 'key' : 'insert'); }
@@ -65,7 +74,8 @@
     else if (mode === 'loop') {
       show('2-loop', f % F['2-loop'].length);
       if (!shown && all && !demoName && ts - modeT > T_SIDE) { tp = 0; enter('turnfwd', ts); }
-      if (shown && !monOn && !reduce) { if (!monAt) monAt = ts; else if (ts - monAt > T_MONITOR) { monOn = true; pin.classList.add('mon'); monitor(); setTimeout(function () { if (scrollY < stage.offsetTop + 8) goTo(1); }, 2600); } }   // 1 s after the monitor is up (its fade is 1.6 s) the first words come by themselves, unless the reader has moved on
+      if (shown && !demoName && !ds && !reduce && ts - modeT > 1500) enter('torest', ts);   // nothing to show on it: it rests turned again
+      if (shown) monitorDue(ts);   // 1 s after the monitor is up (its fade is 1.6 s) the first words come by themselves, unless the reader has moved on
     }
     else if (mode === 'turnfwd') {
       tp += dt * FPS / F['3-turn'].length; show('3-turn', Math.round(Math.min(1, tp) * (F['3-turn'].length - 1)));
@@ -89,8 +99,54 @@
     else if (mode === 'back') {
       pin.classList.remove('eqon', 'fieldon');
       show('4-back', f);
-      if (f >= F['4-back'].length) { shown = true; enter('loop', ts); }   // back in front, the reels keep turning
+      if (f >= F['4-back'].length) enter('peek', ts);   // back in front, then round to its right side (MULTI, X-FEED, TAPE+), back, and it rests turned, playing
     }
+    else if (mode === 'peek') { show('7-peek', f); if (f >= F['7-peek'].length) enter('peekloop', ts); }
+    else if (mode === 'peekloop') { show('7-peekloop', f); if (f >= F['7-peekloop'].length) enter('unpeek', ts); }
+    else if (mode === 'unpeek') { show('7-unpeek', f); if (f >= F['7-unpeek'].length) enter('torest', ts); }
+    else if (mode === 'torest') { show('8-rest', f); if (f >= F['8-rest'].length) { shown = true; enter('rest', ts); } }
+    else if (mode === 'rest') {   // at rest, turned: a beat that shows something on the deck brings it round to the front first
+      show('8-loop', f % F['8-loop'].length);
+      if (demoName && !reduce) enter('fromrest', ts);
+      monitorDue(ts);
+    }
+    else if (mode === 'fromrest') { var r6 = F['8-rest'].length; show('8-rest', r6 - 1 - f); if (f >= r6) enter('loop', ts); }
+    // the decks beat: once the cassette is seen from the front, it turns into the other decks one after another, then comes back (once each time the beat is reached)
+    if (demoName !== 'decks') { if (ds) deckEnd(); }
+    else if (!ds && !reduce && (mode === 'loop' || mode === 'seated') && DORDER.every(function (k) { return loaded[k]; })) deckStart(0, ts, lastImg);
+    if (ds) deckDraw(ts);
+  }
+  // ---- the decks beat: while it is open, each deck in turn for 10 s, over and over, in the app's order: the LP, the Ivory and Onyx reel decks (their entrance, then playing; pictures
+  //      from the app, 5-*), then the cassette itself; a short dissolve and a key's click between them
+  var DX = 200, SHOW = ['5-lp', '5-reel', '5-reelblack', 'cassette'], SHOW_MS = 10000, ds = null, dsImg = null, cards = all('.decks figure');   // ds: { i: the one on show (SHOW), t: since when, from: the picture it dissolves from }
+  function deckStart(i, ts, from) { ds = { i: i, t: ts, from: from }; pin.classList.add('decking'); clack('key', 0.3); mark(); }
+  function deckEnd() { ds = null; pin.classList.remove('decking'); lastKey = ''; mark(); }
+  function deckDraw(ts) {
+    var dt = ts - ds.t, p = clamp(dt / DX, 0, 1), k = SHOW[ds.i], img;
+    if (dt >= SHOW_MS) { deckStart((ds.i + 1) % SHOW.length, ts, dsImg); return deckDraw(ts); }
+    if (k === 'cassette') img = lastImg;   // (the cassette's own picture, as its show has it now)
+    else {
+      var a = F[k], L = F[k + '-loop'], f = Math.floor(dt * FPS / 1000);
+      img = f < a.length ? a[f] : L[(f - a.length) % L.length];   // its entrance once, then playing
+    }
+    dsImg = img;
+    var w = deck.width, h = deck.height; g2.clearRect(0, 0, w, h);
+    if (p < 1 && ds.from && ds.from.naturalWidth) { g2.globalAlpha = 1 - p; g2.drawImage(ds.from, 0, 0, w, h); }
+    if (img && img.naturalWidth) { g2.globalAlpha = p; g2.drawImage(img, 0, 0, w, h); }
+    g2.globalAlpha = 1; lastKey = '';
+  }
+  function mark() {   // the card of the deck on show
+    var id = demoName !== 'decks' ? '' : ds ? SHOW[ds.i].replace('5-', '') : 'cassette';
+    (cards || []).forEach(function (c) { c.classList.toggle('act', c.dataset.deck === id); });
+  }
+  cards.forEach(function (c) { c.addEventListener('click', function () {   // a card: that deck now, for its 10 s, then on round
+    if (demoName !== 'decks' || reduce || !ds) return;
+    var i = SHOW.indexOf(c.dataset.deck === 'cassette' ? 'cassette' : '5-' + c.dataset.deck);
+    if (i >= 0) deckStart(i, performance.now(), dsImg);
+  }); });
+  function monitorDue(ts) {   // five seconds after the show, the monitor comes in behind the deck (once)
+    if (monOn || reduce || flow) return;
+    if (!monAt) monAt = ts; else if (ts - monAt > T_MONITOR) { monOn = true; pin.classList.add('mon'); monitor(); setTimeout(function () { if (!flow && scrollY < stage.offsetTop + 8) goTo(1); }, 2600); }
   }
   var tpos = 0, tapeBack = 'loop', tapeDir = null;
   function tapeOut() { return demoName === 'tape' && !!dLis[dI] && dLis[dI].dataset.act !== 'pick'; }
@@ -107,7 +163,7 @@
     img.style.cssText = 'inset:auto;object-fit:fill;width:' + (MON.w * s).toFixed(1) + 'px;height:' + (MON.h * s).toFixed(1) + 'px;left:' + (xR - MON.right * s).toFixed(1) + 'px;top:' + (yB - MON.bottom * s).toFixed(1) + 'px';
   }
   addEventListener('resize', function () { if (monOn) monitor(); });
-  setInterval(function () { pin.classList.toggle('s1', mode === 'turnfwd' || mode === 'fx' || mode === 'side' || mode === 'field'); }, 50);
+  setInterval(function () { pin.classList.toggle('listing', mode === 'list'); pin.classList.toggle('s1', mode === 'turnfwd' || mode === 'fx' || mode === 'side' || mode === 'field'); }, 50);
 
   // FIELD on: the music gets a room around it: a reverb tail mixed in and the dry sound pulled back a little (a synthetic impulse, no file)
   var wet, fieldOn = false;
@@ -185,10 +241,15 @@
     // leaving the white room: the music (and the deck's own hiss) fade out over half a screen of scrolling, and come back if you scroll up again
     fade = 1 - clamp((y - (top + span)) / (vh * 0.5), 0, 1); setVol();
     if (snd) snd.classList.toggle('away', fade < 1);
+    if (flow) {   // the words scroll by themselves; the deck follows the section being read (the last one whose top has come into the lower part of the screen)
+      var cur = null; beats.forEach(function (n) { if (n.getBoundingClientRect().top < vh * 0.72) cur = n; });
+      lift = 0; pin.style.setProperty('--lift', '0px'); pin.style.setProperty('--e', '0');
+      demo(cur ? cur.dataset.demo || '' : ''); pin.classList.toggle('showfx', !!cur && cur.hasAttribute('data-fx'));
+    } else {
     // the first screen stays: scrolling lifts the deck and monitor until the deck's top is level with the name at the top (and lowers them again on the way back); the beats below change one after the other
     var sy = y - top, pr = pin.getBoundingClientRect(), r = fr.getBoundingClientRect(), e = clamp(sy / (vh * 0.45), 0, 1); e = e * e * (3 - 2 * e);
     var prev = lift, top0 = r.top - pr.top + prev + 0.083 * r.height, sc = 0.846 * r.width / MON.body;   // the deck body's top and the monitor's lower edge, as they are without the lift
-    lift = Math.max(0, top0 - Math.max(36, 0.241 * r.height + 12)) * e;   // room stays above the deck for the Equalizer window (it reaches 15.8% of the frame above it)
+    lift = Math.max(0, top0 - 36) * e;   // the deck's top comes level with the name at the top (the sound unit opens beside the deck, nothing needs room above it): the words below get the rest
     pin.style.setProperty('--lift', lift.toFixed(1) + 'px'); pin.style.setProperty('--e', e.toFixed(3));
     pin.style.setProperty('--zt', Math.min(vh - 210, r.top - pr.top + prev + 0.918 * r.height + (monOn ? 62 * sc : 10) - lift + 16).toFixed(0) + 'px');
     pin.classList.toggle('c0', sy < 8);
@@ -197,6 +258,7 @@
     demo(bi >= 0 ? beats[bi].dataset.demo || '' : '');
     if (dots) dots.forEach(function (d, i) { d.classList.toggle('on', i === bi + 1); });
     if (monOn) monitor();
+    }
     if (bgm && wantMusic && !mutedByUser) {
       if (fade < 0.01 && !bgm.paused) bgm.pause();
       else if (fade >= 0.01 && bgm.paused) { bgm.play().then(function () { label(true); }).catch(function () {}); }
@@ -205,7 +267,7 @@
   // ---- the demo beats: a white ring glides over the deck picture to the control the list names (like the app's first-run tour); the tape beat also shows the album row coming up and sliding
   var hl = $('#hl'), albums = $('#albums'), shotT = [], demoName = '', dI = 0, dT = 0, dLis = [];
   function dShow() {   // the ring hides while the deck is not seen from the front (empty, tape going in, turned to its side)
-    var ok = demoName && !pin.classList.contains('s1') && mode !== 'empty' && mode !== 'insert';
+    var ok = demoName && dLis.length && !pin.classList.contains('s1') && /^(loop|seated|tape|play|hold)$/.test(mode);   // (only while it faces front)
     hl.classList.toggle('on', !!ok); albums.classList.toggle('vis', !!ok && albums.classList.contains('on') && mode === 'tape' && tpos < 4);   // the row comes up once the tape is out
   }
   function dApply() {
@@ -226,7 +288,7 @@
   function shot(at) {   // the cases cut from the app's own album row, laid out as the app does (CasePanel): the middle one whole and in front, the others smaller and lapped by it
     all('.row img', albums).forEach(function (m, i) {
       var u = i - at, a = Math.abs(u);
-      m.style.transform = 'translate(-50%,-50%) translateX(' + (u * 64.7).toFixed(1) + '%) scale(' + Math.max(0.6, 1 - 0.2 * a) + ')';
+      m.style.transform = 'translate(-50%,-50%) translateX(' + (u * 78).toFixed(1) + '%) scale(' + Math.max(0.6, 1 - 0.2 * a) + ')';
       m.style.opacity = clamp(2 - a, 0, 1); m.style.zIndex = 10 - a;
     });
   }
@@ -235,7 +297,7 @@
     dI = (dI + 1) % dLis.length; dApply(); }
   function demo(name) {
     if (name === demoName) return;
-    demoName = name; clearInterval(dT); shotT.forEach(clearTimeout);
+    demoName = name; clearInterval(dT); shotT.forEach(clearTimeout); mark();
     albums.classList.remove('on'); hl.classList.remove('on'); dLis.forEach(function (n) { n.classList.remove('act'); });
     dLis = name ? all('.demo[data-demo="' + name + '"] li') : [];
     if (!name) return;
@@ -262,14 +324,14 @@
   }
   function paged(dir) {   // does this move belong to the paging? (not past the last page going down, not above the first going up)
     var p = pages(), y = scrollY, last = p[p.length - 1];
-    return !reduce && y <= last + 2 && (dir > 0 ? y < last - 2 : y > p[0] + 2);
+    return !reduce && !flow && y <= last + 2 && (dir > 0 ? y < last - 2 : y > p[0] + 2);
   }
   function inList(t, dy) {   // is this move for the list of questions (it still has room that way)?
     var b = t && t.closest && t.closest('.faqbox'); return !!b && (dy > 0 ? b.scrollTop + b.clientHeight < b.scrollHeight - 1 : b.scrollTop > 0);
   }
   var wLast = 0, wPeak = 0, ty = null, tdone = false;
   addEventListener('wheel', function (e) {
-    if (reduce || e.ctrlKey || !e.deltaY) return;
+    if (reduce || flow || e.ctrlKey || !e.deltaY) return;
     if (inList(e.target, e.deltaY)) { wLast = animStart = performance.now(); return; }   // the questions scroll by themselves; the tail of that scroll does not turn the page
     var now = performance.now(), abs = Math.abs(e.deltaY), dir = e.deltaY > 0 ? 1 : -1, gap = now - wLast; wLast = now;
     var near = scrollY <= pages()[beats.length] + 2;
@@ -297,6 +359,7 @@
   function onScroll() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; frame(); }); }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', function () { lastKey = ''; onScroll(); });
+  flowQ.addEventListener('change', function () { flow = flowQ.matches; document.documentElement.classList.toggle('flow', flow); pin.classList.remove('showfx'); beats.forEach(function (n) { n.classList.remove('on'); }); lastKey = ''; onScroll(); });
   document.body.classList.add('chrome');   // the language switch and the counter are there from the start: the first screen has no words of its own
   frame();
 
@@ -330,6 +393,15 @@
     };
     requestAnimationFrame(ripple);
   }
+
+  // for those without a mail app set up: the address goes to the clipboard
+  all('.copymail').forEach(function (b) {
+    var name = b.textContent;
+    b.addEventListener('click', function () {
+      if (!navigator.clipboard) return;   // the address stands beside the button and can be selected by hand
+      navigator.clipboard.writeText(b.dataset.mail).then(function () { b.textContent = b.dataset.done; setTimeout(function () { b.textContent = name; }, 2000); }, function () {});
+    });
+  });
 
   // ---- fade-ins ----
   var rv = all('.rv');

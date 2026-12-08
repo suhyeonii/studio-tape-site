@@ -1,1 +1,1 @@
-{"0-empty": 1, "1-insert": 30, "2-loop": 45, "2-play": 45, "3-fx": 30, "3-loop": 45, "3-turn": 20, "4-back": 20, "4-field": 40, "w": 780, "h": 825, "v": "0c9812db"}
+{"0-empty": 1, "0-face": 24, "1-insert": 36, "1-list": 174, "2-loop": 45, "2-play": 45, "3-fx": 30, "3-loop": 45, "3-turn": 20, "4-back": 20, "4-field": 40, "5-lp": 60, "5-lp-loop": 90, "5-reel": 60, "5-reel-loop": 54, "5-reelblack": 60, "5-reelblack-loop": 90, "7-peek": 24, "7-peekloop": 45, "7-unpeek": 24, "8-loop": 45, "8-rest": 24, "w": 780, "h": 825, "v": "9c5e2e60"}
