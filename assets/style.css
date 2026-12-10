@@ -359,9 +359,11 @@ section[id]{scroll-margin-top:90px}
 
 /* ---- phones (app.js sets .flow): one column scrolling as any page does; only the deck stays, at the top ---- */
 .flow .stage{height:auto}
-.flow .pin{--foot:0px;position:static;height:auto;overflow:visible;overflow-x:clip}   /* the album row slides past the edge; clip it so phones do not widen the page */
+.flow .pin{--foot:0px;--head:calc(62px + env(safe-area-inset-top));--box:calc(46svh + env(safe-area-inset-top));position:static;height:auto;overflow:visible;overflow-x:clip}   /* the album row slides past the edge; clip it so phones do not widen the page */
+/* nothing stays at the top on phones: the name, the deck and the sound switch scroll away with the page (asked; on iPhones the stuck top seemed to move) */
+.flow .top,.flow .snd,.flow .snd.show{position:absolute}
 .flow .monitor,.flow .ripple,.flow .dots,.flow .scrollcue{display:none}
-.flow .deckwrap{--head:calc(62px + env(safe-area-inset-top));--box:calc(46svh + env(safe-area-inset-top));position:sticky;inset:auto;top:0;z-index:8;height:var(--box);padding-top:var(--head);transform:none;background:#fff;border-bottom:1px solid rgba(27,23,19,.1)}
+.flow .deckwrap{position:relative;inset:auto;z-index:8;height:var(--box);padding-top:var(--head);transform:none;background:#fff;border-bottom:1px solid rgba(27,23,19,.1)}
 .flow .frame{--dw:min(64vw,calc((46svh - 96px)*.945))}
 .flow .top{mix-blend-mode:normal;color:#1b1713}.flow .top .wm,.flow .top .lang a{color:#1b1713}.flow .top .lang a[aria-current]{border-color:rgba(27,23,19,.4)}
 .flow .intro{position:static;transform:none;width:auto;display:block;padding:0 22px;pointer-events:auto}
@@ -382,7 +384,7 @@ section[id]{scroll-margin-top:90px}
 .flow .showfx #deck{opacity:.28}.flow .showfx .hl,.flow .showfx .playhit{display:none}
 .flow .showfx .frame{transform:none}
 #deck{transition:opacity .4s}
-@media (max-height:500px){.flow .deckwrap{--box:calc(60svh + env(safe-area-inset-top))}.flow .frame{--dw:calc((60svh - 68px)*.945)}}   /* a phone held sideways: the deck gets a larger share so it stays readable */
+@media (max-height:500px){.flow .pin{--box:calc(60svh + env(safe-area-inset-top))}.flow .frame{--dw:calc((60svh - 68px)*.945)}}   /* a phone held sideways: the deck gets a larger share so it stays readable */
 .copymail{margin-left:6px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font:inherit;font-size:11px;cursor:pointer}.copymail:hover{color:#8a8178}
 
 /* the decks beat: the four decks, two by two, each with its name, free / sold separately, and its line */
