@@ -211,7 +211,7 @@
     s.connect(g); g.connect(master); s.start();
   }
   var running = false;
-  function hissNow() { if (hissG) hissG.gain.setTargetAtTime(running ? 0.07 * 0.5 * nrMul : 0, ac.currentTime, 0.15); }
+  function hissNow() { if (hissG) hissG.gain.setTargetAtTime(running ? 0.07 * 0.5 * 0.4 * nrMul : 0, ac.currentTime, 0.15); }
   function mech(on) { running = on; if (runG) runG.gain.setTargetAtTime(on ? 3 : 0, ac.currentTime, 0.4); hissNow(); }
   function unlock(e) {
     unlocked = true;
