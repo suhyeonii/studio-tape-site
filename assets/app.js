@@ -108,13 +108,13 @@
     else if (mode === 'torest') { show('8-rest', f); if (f >= F['8-rest'].length) { shown = true; enter('rest', ts); } }
     else if (mode === 'rest') {   // at rest, turned: a beat that shows something on the deck brings it round to the front first
       show('8-loop', f % F['8-loop'].length);
-      if (demoName && !reduce) enter('fromrest', ts);
+      if (demoName && demoName !== 'decks' && !reduce) enter('fromrest', ts);   // (the decks beat shows every deck as the app does at rest: turned)
       monitorDue(ts);
     }
     else if (mode === 'fromrest') { var r6 = F['8-rest'].length; show('8-rest', r6 - 1 - f); if (f >= r6) enter('loop', ts); }
-    // the decks beat: once the cassette is seen from the front, it turns into the other decks one after another, then comes back (once each time the beat is reached)
+    // the decks beat: the cassette, at rest or in front, turns into the other decks one after another, all turned as the app rests them, then comes back
     if (demoName !== 'decks') { if (ds) deckEnd(); }
-    else if (!ds && !reduce && (mode === 'loop' || mode === 'seated') && DORDER.every(function (k) { return loaded[k]; })) deckStart(0, ts, lastImg);
+    else if (!ds && !reduce && (mode === 'loop' || mode === 'seated' || mode === 'rest') && DORDER.every(function (k) { return loaded[k]; })) deckStart(0, ts, lastImg);
     if (ds) deckDraw(ts);
   }
   // ---- the decks beat: while it is open, each deck in turn for 10 s, over and over, in the app's order: the LP, the Ivory and Onyx reel decks (their entrance, then playing; pictures
@@ -125,7 +125,7 @@
   function deckDraw(ts) {
     var dt = ts - ds.t, p = clamp(dt / DX, 0, 1), k = SHOW[ds.i], img;
     if (dt >= SHOW_MS) { deckStart((ds.i + 1) % SHOW.length, ts, dsImg); return deckDraw(ts); }
-    if (k === 'cassette') img = lastImg;   // (the cassette's own picture, as its show has it now)
+    if (k === 'cassette') { var R = F['8-loop']; img = R[Math.floor(dt * FPS / 1000) % R.length]; }   // the cassette turned, playing, as it rests
     else {
       var a = F[k], L = F[k + '-loop'], f = Math.floor(dt * FPS / 1000);
       img = f < a.length ? a[f] : L[(f - a.length) % L.length];   // its entrance once, then playing
