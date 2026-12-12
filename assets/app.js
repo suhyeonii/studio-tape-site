@@ -313,14 +313,15 @@
   var dotBox = document.createElement('div'); dotBox.className = 'dots'; dotBox.setAttribute('aria-hidden', 'true'); pin.appendChild(dotBox);
   var dots = [0].concat(beats.map(function (_, i) { return i + 1; })).map(function (i) { var d = document.createElement('button'); d.type = 'button'; d.tabIndex = -1; d.addEventListener('click', function () { goTo(i); }); dotBox.appendChild(d); return d; });
   function pages() { var vh = innerHeight, top = stage.offsetTop; return [top].concat(beats.map(function (_, i) { return top + vh * (0.63 + 0.5 * i); })); }
-  // Paging: every input (wheel, swipe, key, dot) moves exactly one page. While a page is on its way nothing else starts; a wheel gesture's long tail (trackpad inertia) cannot start the next page:
-  // after a move the next one needs a quiet moment (120 ms without wheel events) or a push as strong as the gesture was (so a steady drag still goes on to the next page, one per 1.3 s).
+  // Paging: every input (wheel, swipe, key, dot) moves exactly one page. A trackpad gesture is one push and then its long tail (inertia), which only sinks: one gesture, one page.
+  // The next page needs a new push, from 0.4 s after the last: the wheel rising to more than twice where the last gesture's tail had sunk (noise and short stops in a tail never do that).
+  // (Checked against 5000 made-up gestures each: single ones with noise, stalls up to 0.6 s and whole-pixel steps move one page; two pushes 0.45 to 1.3 s apart move two.)
   var anim = false, animTo = 0, animStart = 0, animEnd = 0;
   function moving() { var now = performance.now(); if (anim && now > animStart + 700 && (now > animEnd || Math.abs(scrollY - animTo) < 2)) anim = false; return anim; }   // at least 700 ms per page, 1.1 s at most
   function goTo(i) { animTo = pages()[i]; anim = true; animStart = performance.now(); animEnd = animStart + 1100; scrollTo({ top: animTo, behavior: 'smooth' }); }
   function step(dir) {
-    if (moving()) return false;
-    var p = pages(), y = scrollY, i;
+    if (moving() && performance.now() < animStart + 400) return false;   // (from 0.4 s on, a new push may go on while the page is still arriving: counted from where it is going)
+    var p = pages(), y = anim ? animTo : scrollY, i;
     if (dir > 0) { for (i = 0; i < p.length; i++) if (p[i] > y + 2) { goTo(i); return true; } }
     else { for (i = p.length - 1; i >= 0; i--) if (p[i] < y - 2) { goTo(i); return true; } }
     return false;
@@ -332,18 +333,20 @@
   function inList(t, dy) {   // is this move for the list of questions (it still has room that way)?
     var b = t && t.closest && t.closest('.faqbox'); return !!b && (dy > 0 ? b.scrollTop + b.clientHeight < b.scrollHeight - 1 : b.scrollTop > 0);
   }
-  var wLast = 0, wPeak = 0, ty = null, tdone = false;
+  var wLast = 0, wPeak = 0, wMax = 0, wFloor = 0, rising = false, ty = null, tdone = false;   // wPeak: strongest push since a rest; wMax / wFloor: the last moving gesture's top and where its tail has sunk to
   addEventListener('wheel', function (e) {
     if (reduce || flow || e.ctrlKey || !e.deltaY) return;
     if (inList(e.target, e.deltaY)) { wLast = animStart = performance.now(); return; }   // the questions scroll by themselves; the tail of that scroll does not turn the page
     var now = performance.now(), abs = Math.abs(e.deltaY), dir = e.deltaY > 0 ? 1 : -1, gap = now - wLast; wLast = now;
     var near = scrollY <= pages()[beats.length] + 2;
-    if (gap > 120) wPeak = 0;   // a new gesture
+    if (gap > 400) wPeak = 0;   // after a rest a gentle push counts again
+    var fresh = abs > 2 * wFloor;
     wPeak = Math.max(wPeak, abs);
-    if (moving()) { if (near) e.preventDefault(); return; }   // a page is still arriving
-    if (gap <= 120 && (abs < 0.6 * wPeak || now < animStart + 1300)) { if (near) e.preventDefault(); return; }   // the weakening tail of the gesture that moved the last page
+    if (abs > wMax) wMax = abs; else if (abs < 0.7 * wMax) rising = false;   // the gesture that moved the page rises until it has clearly fallen off (noise on the way up is no fall)
+    wFloor = rising ? Math.max(wFloor, abs) : Math.min(wFloor, abs);
+    if (now < animStart + 400 || !fresh || abs < Math.max(4, 0.3 * wPeak)) { if (near) e.preventDefault(); return; }   // a page just left, or the tail of the gesture that moved it
     if (!paged(dir)) return;
-    e.preventDefault(); if (step(dir)) wPeak = abs;
+    e.preventDefault(); if (step(dir)) { wMax = wFloor = abs; rising = true; }
   }, { passive: false });
   addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; tdone = false; }, { passive: true });
   addEventListener('touchmove', function (e) {
