@@ -89,7 +89,7 @@ b{font-weight:600}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ripple{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .deckwrap{position:absolute;inset:0;display:grid;place-items:center}
-.frame{--dw:min(33vw,46.5vh,571px);position:relative;width:var(--dw);aspect-ratio:520/550;transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+.frame{--dw:min(29.7vw,41.85vh,514px);position:relative;width:var(--dw);aspect-ratio:520/550;transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
 /* shadow lies on the floor under the deck (a flat gradient, no filter: much cheaper) */
 .frame::before{content:"";position:absolute;transition:left 1.1s cubic-bezier(.3,.7,.2,1),right 1.1s cubic-bezier(.3,.7,.2,1),bottom 1.1s cubic-bezier(.3,.7,.2,1);left:4%;right:4%;bottom:-.5%;height:11%;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.34) 0,rgba(0,0,0,.16) 45%,rgba(0,0,0,0) 72%);pointer-events:none}
 /* the app's own deck page, drawn at its native 520×550 and scaled to the frame (app.js sets --k) */
@@ -106,11 +106,6 @@ b{font-weight:600}
 .frame canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .frame canvas{transition:opacity .7s}
 /* the app's own Equalizer and Sound Field windows come out beside the turned deck when their switches go up, and go away when it turns back */
-.panel{position:absolute;top:8%;height:auto;opacity:0;visibility:hidden;transform:scale(.94);transition:opacity .5s ease,transform .5s ease,visibility 0s .5s;pointer-events:none;z-index:2}
-/* docked like the app's graphic equalizer: on the deck's left, level with it (its picture: the app's rest view, assets/unit/geq/black/v0) */
-.peq{width:118%;right:100%;margin-right:-7%;top:34%}
-.pin.eqon .peq,.pin.fieldon .peq{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease,transform .5s ease}
-@media (max-width:900px){.panel{display:none}}
 .pin.s1 .frame{transform:translateX(26%)}   /* the turned deck sits in the left part of its picture: slide it to the middle of the page */
 .pin.s1 .frame::before{left:1%;right:53%;bottom:3%}
 .pin.listing .frame::before{left:24%;right:24%}   /* the deck stepped back for the row of cases: its floor shadow with it */
@@ -287,7 +282,7 @@ section[id]{scroll-margin-top:90px}
 
 /* ---- small screens ---- */
 @media (max-width:1100px){
-  .frame{--dw:min(68.8vw,33.6svh*.945)}
+  .frame{--dw:min(61.9vw,33.6svh*.85)}
   .side-copy{left:20px;right:20px;top:calc(48px + 46svh);width:auto;translate:none}
   .sidenote{display:none}
   .side-copy .sub{margin-top:8px}.side-copy .explain{margin-top:10px}
@@ -364,7 +359,7 @@ section[id]{scroll-margin-top:90px}
 .flow .top,.flow .snd,.flow .snd.show{position:absolute}
 .flow .monitor,.flow .ripple,.flow .dots,.flow .scrollcue{display:none}
 .flow .deckwrap{position:relative;inset:auto;z-index:8;height:var(--box);padding-top:var(--head);transform:none;background:#fff;border-bottom:1px solid rgba(27,23,19,.1)}
-.flow .frame{--dw:min(64vw,calc((46svh - 96px)*.945))}
+.flow .frame{--dw:min(57.6vw,calc((46svh - 96px)*.85))}
 .flow .top{mix-blend-mode:normal;color:#1b1713}.flow .top .wm,.flow .top .lang a{color:#1b1713}.flow .top .lang a[aria-current]{border-color:rgba(27,23,19,.4)}
 .flow .intro{position:static;transform:none;width:auto;display:block;padding:0 22px;pointer-events:auto}
 .flow .intro>.b{display:block;opacity:1;visibility:visible;transform:none;transition:none;pointer-events:auto;padding:36px 0;border-bottom:1px solid var(--hair)}
@@ -378,13 +373,8 @@ section[id]{scroll-margin-top:90px}
 .flow .snd,.flow .snd.show{top:calc(66px + env(safe-area-inset-top));right:12px;left:auto;bottom:auto;padding:9px;gap:0}
 .flow .snd span{display:none}.flow .snd svg{width:20px;height:20px}
 /* the sound section: the app's two windows side by side over the faded deck (positions in % of the deck frame) */
-.flow .showfx .panel{display:block;top:6%;width:72%;margin:0;right:auto}
-.flow .showfx .peq{left:0;width:100%}
-.flow .showfx .peq{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease}
-.flow .showfx #deck{opacity:.28}.flow .showfx .hl,.flow .showfx .playhit{display:none}
-.flow .showfx .frame{transform:none}
 #deck{transition:opacity .4s}
-@media (max-height:500px){.flow .pin{--box:calc(60svh + env(safe-area-inset-top))}.flow .frame{--dw:calc((60svh - 68px)*.945)}}   /* a phone held sideways: the deck gets a larger share so it stays readable */
+@media (max-height:500px){.flow .pin{--box:calc(60svh + env(safe-area-inset-top))}.flow .frame{--dw:calc((60svh - 68px)*.85)}}   /* a phone held sideways: the deck gets a larger share so it stays readable */
 .copymail{margin-left:6px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:none;color:inherit;font:inherit;font-size:11px;cursor:pointer}.copymail:hover{color:#8a8178}
 
 /* the decks beat: the four decks, two by two, each with its name, free / sold separately, and its line */
@@ -401,3 +391,16 @@ section[id]{scroll-margin-top:90px}
 .decks figure.act img{box-shadow:0 0 0 2px var(--ink)}
 .pin.decking .playhit{opacity:0;pointer-events:none}
 .flow .decks{grid-template-columns:1fr 1fr}.flow .decks figcaption small{display:block;flex-basis:100%;font-size:11.5px;color:var(--dim)}
+/* ---- the launch notice (a mail link) and the first screen's words ---- */
+.topr{display:flex;align-items:center;gap:10px}
+.hcta{padding:7px 14px;border-radius:999px;background:#fff;color:#000;font:600 12px/1.2 var(--sans);letter-spacing:0;text-decoration:none;white-space:nowrap}   /* (the header is blended by difference: white here is ink on the white room) */
+.flow .hcta{display:none}   /* phones: the header has no room; the button is under the first words */
+.stage .intro a.cta{background:#1b1713;color:#fff;cursor:pointer;text-decoration:none}
+.stage .intro a.cta:hover{background:#3a322b}
+.soon{font-size:12.5px;color:var(--soft)}
+.first{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,720px);margin:0;text-align:center;font:400 14px/1.5 var(--sans);color:#6d635a;z-index:5;opacity:0;pointer-events:none;transition:opacity .4s}
+.first b{display:block;margin-bottom:4px;font:700 clamp(22px,2.6vw,30px)/1.25 var(--sans);letter-spacing:-.01em;color:#1b1713}
+.pin.c0:not(.mon) .first{opacity:1;transition:opacity .8s ease .6s}   /* until the monitor comes in behind the deck */
+.flow .first{display:none}
+.sharerow{display:none}.flow .sharerow.can{display:block}
+.share{margin-right:6px;padding:8px 14px;border:1px solid #1b1713;border-radius:2px;background:none;color:#1b1713;font:600 13px/1.2 var(--sans);cursor:pointer}

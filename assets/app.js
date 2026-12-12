@@ -15,6 +15,7 @@
   // ---- the deck: pictures of the real deck (made by site-capture/), played one after another on one canvas:
   //      empty → tape goes in → PLAY goes down and the reels spin up → reels turn (loop) → deck turns to its side → two switches go up → reels turn (loop)
   var FPS = 30, F = {}, loaded = {}, lastImg = null, DORDER = ['5-lp', '5-reel', '5-reelblack', '5-lp-loop', '5-reel-loop', '5-reelblack-loop'], order = ['0-empty', '0-face', '1-list', '1-insert', '2-play', '2-loop', '3-turn', '3-fx', '3-loop', '4-field', '4-back', '7-peek', '7-peekloop', '7-unpeek', '8-rest', '8-loop'], g2 = deck.getContext('2d');
+  var TURN = ['3-turn', '3-fx', '3-loop', '4-field', '4-back'];   // what the turn to its side needs: it starts once these are in, the rest still loading
   var mode = 'empty', modeT = 0, tp = 0, shown = false, lastKey = '', lastTs = 0;
   function loadStages(m) {
     var chain = Promise.resolve();
@@ -45,7 +46,7 @@
   }
   function enter(m, ts) { mode = m; modeT = ts; }
   // the show runs by itself, with a few seconds between the steps: the tape goes in, PLAY goes down, the deck turns to its side, FIELD goes up, the deck turns back
-  var T_MONITOR = 5000, T_INSERT = 1400, T_SIDE = 5000, T_FIELD = 700;   // ms: wait before the tape goes in / before the turn / before FIELD
+  var T_MONITOR = 5000, T_INSERT = 1400, T_SIDE = 2000, T_FIELD = 700;   // ms: wait before the tape goes in / before the turn / before FIELD
   function player(ts) {
     requestAnimationFrame(player);
     var f = Math.floor((ts - modeT) * FPS / 1000), dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
@@ -73,7 +74,7 @@
     else if (mode === 'play') { show('2-play', f); if (f >= F['2-play'].length) enter('loop', ts); }
     else if (mode === 'loop') {
       show('2-loop', f % F['2-loop'].length);
-      if (!shown && all && !demoName && ts - modeT > T_SIDE) { tp = 0; enter('turnfwd', ts); }
+      if (!shown && TURN.every(function (k) { return loaded[k]; }) && !demoName && ts - modeT > T_SIDE) { tp = 0; enter('turnfwd', ts); }
       if (shown && !demoName && !ds && !reduce && ts - modeT > 1500) enter('torest', ts);   // nothing to show on it: it rests turned again
       if (shown) monitorDue(ts);   // 1 s after the monitor is up (its fade is 1.6 s) the first words come by themselves, unless the reader has moved on
     }
@@ -99,7 +100,7 @@
     else if (mode === 'back') {
       pin.classList.remove('eqon', 'fieldon');
       show('4-back', f);
-      if (f >= F['4-back'].length) enter('peek', ts);   // back in front, then round to its right side (MULTI, X-FEED, TAPE+), back, and it rests turned, playing
+      if (f >= F['4-back'].length && all) enter('peek', ts);   // (the right side's pictures may still be coming: it waits, front on, on the last one)   // back in front, then round to its right side (MULTI, X-FEED, TAPE+), back, and it rests turned, playing
     }
     else if (mode === 'peek') { show('7-peek', f); if (f >= F['7-peek'].length) enter('peekloop', ts); }
     else if (mode === 'peekloop') { show('7-peekloop', f); if (f >= F['7-peekloop'].length) enter('unpeek', ts); }
@@ -152,6 +153,8 @@
   function tapeOut() { return demoName === 'tape' && !!dLis[dI] && dLis[dI].dataset.act !== 'pick'; }
   var fxMark = -1, nrMul = 1, playReq = false; var seatAt = 0;
   var hit = $('#playhit');
+  var sh = $('#share');   // phones: the app is for the Mac, so the link is sent on (the system's share sheet); without one the row stays hidden
+  if (sh && navigator.share) { sh.parentNode.classList.add('can'); sh.addEventListener('click', function () { navigator.share({ title: document.title, url: location.href.split('?')[0] }).catch(function () {}); }); }
   if (hit) hit.addEventListener('click', function () { unlock({ target: hit }); playReq = true; music(); });   // the click is the gesture the browser wants: the music starts right here
 
   // the last scene: five seconds after the deck is back in front, a monitor fades in behind it, the deck stays put and sits in the lower right of its desktop: it is an app
