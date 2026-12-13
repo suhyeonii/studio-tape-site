@@ -17,9 +17,14 @@
   var FPS = 30, F = {}, loaded = {}, lastImg = null, DORDER = ['5-lp', '5-reel', '5-reelblack', '5-lp-loop', '5-reel-loop', '5-reelblack-loop'], order = ['0-empty', '0-face', '1-list', '1-insert', '2-play', '2-loop', '3-turn', '3-fx', '3-loop', '4-field', '4-back', '7-peek', '7-peekloop', '7-unpeek', '8-rest', '8-loop'], g2 = deck.getContext('2d');
   var TURN = ['3-turn', '3-fx', '3-loop', '4-field', '4-back'];   // what the turn to its side needs: it starts once these are in, the rest still loading
   var mode = 'empty', modeT = 0, tp = 0, shown = false, lastKey = '', lastTs = 0;
-  function loadStages(m) {
-    var chain = Promise.resolve();
-    order.concat(DORDER).forEach(function (name) {   // (the other decks' pictures last: the cassette's show never waits for them)
+  // the pictures come a part at a time, when that part of the show is near (69 MB at once was too much for a first visit):
+  // the first scene now; PLAY and the reels next; the turn to its side and the rest once PLAY is asked for or the page is scrolled; the other decks near their section
+  var FIRST = ['0-empty', '0-face', '1-list', '1-insert', '2-play', '2-loop'], REST = order.filter(function (k) { return FIRST.indexOf(k) < 0; });
+  var queued = {}, chain = Promise.resolve();
+  function need(names) {
+    var m = window.FRAMES;   // (the frame counts are written into the page by build.py: a fetch of a json file does not work when the page is opened from disk)
+    names.forEach(function (name) {
+      if (queued[name] || !m[name]) return; queued[name] = true;
       chain = chain.then(function () {
         return Promise.all(Array.apply(null, Array(m[name])).map(function (_, i) {
           return new Promise(function (ok) {
@@ -32,7 +37,7 @@
       });
     });
   }
-  loadStages(window.FRAMES);   // the frame counts are written into the page by build.py (a fetch of a json file does not work when the page is opened from disk)
+  need(FIRST);
   function show(name, i) {   // draws a frame; frames ahead are decoded early so the draw never waits
     var a = F[name]; if (!a) return; i = clamp(i, 0, a.length - 1); lastImg = a[i];
     var key = name + i; if (key === lastKey) return; lastKey = key;
@@ -51,6 +56,7 @@
     requestAnimationFrame(player);
     var f = Math.floor((ts - modeT) * FPS / 1000), dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
     if ((mode === 'loop' || mode === 'seated') && tapeOut()) { tapeBack = mode; tapeDir = null; tpos = F['1-insert'].length - 1; if (mode === 'loop') mech(false); enter('tape', ts); }
+    if (playReq) need(REST);   // (PLAY asked for: the reels' run and the turn next)
     var all = order.every(function (k) { return loaded[k]; });
     if (mode === 'empty') {
       show('0-empty', 0); if (!loaded['0-empty']) modeT = ts;
@@ -159,6 +165,7 @@
 
   // the last scene: five seconds after the deck is back in front, a monitor fades in behind it, the deck stays put and sits in the lower right of its desktop: it is an app
   var MON = { w: 1500, h: 1000, right: 1267, bottom: 738, body: 408 }, monOn = false, monAt = 0, lift = 0, beats = all('.intro > .b');   // picture px: where the deck's body ends (right, bottom) and how wide it is
+  var DI = beats.findIndex(function (b) { return b.dataset.demo === 'decks'; });   // the section with the other decks (their pictures load one section before it)
   function monitor() {   // the deck stays where it is; the picture is sized and placed so the deck's body ends at its screen's lower right
     var pr = pin.getBoundingClientRect(), r = fr.getBoundingClientRect(), s = 0.846 * r.width / MON.body, img = document.getElementById('monitor');
     var xR = r.left - pr.left + 0.923 * r.width, yB = r.top - pr.top + lift + 0.918 * r.height;   // (the lift is taken out: the monitor is lifted by the same amount as the deck)
@@ -241,6 +248,7 @@
   function frame() {
     var vh = innerHeight, top = stage.offsetTop, span = stage.offsetHeight - vh;
     var y = scrollY;
+    if (y > 8) need(REST);   // (scrolling: the parts below are near)
     // leaving the white room: the music (and the deck's own hiss) fade out over half a screen of scrolling, and come back if you scroll up again
     fade = 1 - clamp((y - (top + span)) / (vh * 0.5), 0, 1); setVol();
     if (snd) snd.classList.toggle('away', fade < 1);
@@ -248,6 +256,7 @@
       var cur = null; beats.forEach(function (n) { if (n.getBoundingClientRect().top < vh * 0.72) cur = n; });
       lift = 0; pin.style.setProperty('--lift', '0px'); pin.style.setProperty('--e', '0');
       demo(cur ? cur.dataset.demo || '' : ''); pin.classList.toggle('showfx', !!cur && cur.hasAttribute('data-fx'));
+      if (DI >= 0 && beats.indexOf(cur) >= DI - 1) need(REST.concat(DORDER));   // (the other decks: one section ahead)
     } else {
     // the first screen stays: scrolling lifts the deck and monitor until the deck's top is level with the name at the top (and lowers them again on the way back); the beats below change one after the other
     var sy = y - top, pr = pin.getBoundingClientRect(), r = fr.getBoundingClientRect(), e = clamp(sy / (vh * 0.45), 0, 1); e = e * e * (3 - 2 * e);
@@ -259,6 +268,7 @@
     var nb = beats.length, bi = sy < vh * 0.38 ? -1 : Math.min(nb - 1, Math.floor((sy - vh * 0.38) / (vh * 0.5)));
     beats.forEach(function (n, i) { n.classList.toggle('on', i === bi); });
     demo(bi >= 0 ? beats[bi].dataset.demo || '' : ''); pin.classList.toggle('showfx', bi >= 0 && beats[bi].hasAttribute('data-fx'));
+    if (DI >= 0 && bi >= DI - 1) need(REST.concat(DORDER));   // (the other decks: one section ahead)
     if (dots) dots.forEach(function (d, i) { d.classList.toggle('on', i === bi + 1); });
     if (monOn) monitor();
     }
