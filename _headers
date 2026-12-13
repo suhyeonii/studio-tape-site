@@ -1,0 +1,6 @@
+/frames/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/app.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/style.css
+  Cache-Control: public, max-age=31536000, immutable

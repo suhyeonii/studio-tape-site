@@ -395,6 +395,7 @@ section[id]{scroll-margin-top:90px}
 .share{margin-right:6px;padding:8px 14px;border:1px solid #1b1713;border-radius:2px;background:none;color:#1b1713;font:600 13px/1.2 var(--sans);cursor:pointer}
 
 /* 04 · SOUND: the app's graphic equalizer (champagne) takes the deck's place up top while that section is read */
-.fxeq{position:absolute;left:50%;top:50%;width:min(190%,94vw);height:auto;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .7s ease,transform .7s ease;pointer-events:none}
+.fxeq{position:absolute;left:50%;top:50%;width:min(170%,90vw);height:auto;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .7s ease,transform .7s ease;pointer-events:none}
 .pin.showfx .fxeq{opacity:1;transform:translate(-50%,-50%)}
-.pin.showfx #deck,.pin.showfx .hl,.pin.showfx .albums,.pin.showfx .playhit,.pin.showfx .monitor,.pin.showfx .frame::before,.pin.showfx .ripple{opacity:0!important;pointer-events:none}
+.pin.mon .fxeq{left:auto;right:3%;transform:translateY(-50%) scale(.96)}.pin.mon.showfx .fxeq{transform:translateY(-50%)}   /* on the monitor the deck sits at the screen's right edge: the wider equalizer keeps that edge and grows to the left, inside the screen */
+.pin.showfx #deck,.pin.showfx .hl,.pin.showfx .albums,.pin.showfx .playhit,.pin.showfx .frame::before{opacity:0!important;pointer-events:none}   /* the monitor stays: the equalizer sits on its screen where the deck was */
