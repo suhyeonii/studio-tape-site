@@ -258,7 +258,7 @@
     pin.classList.toggle('c0', sy < 8);
     var nb = beats.length, bi = sy < vh * 0.38 ? -1 : Math.min(nb - 1, Math.floor((sy - vh * 0.38) / (vh * 0.5)));
     beats.forEach(function (n, i) { n.classList.toggle('on', i === bi); });
-    demo(bi >= 0 ? beats[bi].dataset.demo || '' : '');
+    demo(bi >= 0 ? beats[bi].dataset.demo || '' : ''); pin.classList.toggle('showfx', bi >= 0 && beats[bi].hasAttribute('data-fx'));
     if (dots) dots.forEach(function (d, i) { d.classList.toggle('on', i === bi + 1); });
     if (monOn) monitor();
     }
